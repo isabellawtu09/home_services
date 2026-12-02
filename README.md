@@ -9,6 +9,12 @@ Our website connects homeowners with freelancers.
 | Robert Creps |    |
 | Jose Alvarez |    |
 
+### How to use the website:
+- []
+- []
+- []
+
+
 
 | Dependencies | Version |
 | ---- | ---- |
