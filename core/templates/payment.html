@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Payment{% endblock %}
+
+{% block content %}
+<div class="two-col">
+  <div class="card">
+    <h1>Payment</h1>
+    <p>
+      {{ booking.service.service_name }} with {{ booking.freelancer.first_name }} {{ booking.freelancer.last_name }}<br>
+      <span class="muted">{{ booking.start_time|date:"M j, Y g:i A" }}</span>
+    </p>
+    <table>
+      <tr><td>Service</td><td>${{ base_amount }}</td></tr>
+      <tr><td>Platform fee (10%)</td><td>${{ platform_fee }}</td></tr>
+      <tr><th>Total</th><th>${{ total_amount }}</th></tr>
+    </table>
+  </div>
+
+  <form method="post" class="card">
+    {% csrf_token %}
+    <h2>Pay with</h2>
+    <label>Payment method
+      <select name="payment_method_id" id="payment_method_id">
+        {% for pm in saved_methods %}
+          <option value="{{ pm.payment_m_id }}">{{ pm.type }} ending in {{ pm.processor_token|slice:"-4:" }}</option>
+        {% endfor %}
+        <option value="new" {% if not saved_methods %}selected{% endif %}>Add a new card</option>
+      </select>
+    </label>
+
+    <div id="new-card">
+      <label>Card type
+        <select name="card_type">
+          <option>Visa</option>
+          <option>Mastercard</option>
+          <option>American Express</option>
+          <option>Discover</option>
+        </select>
+      </label>
+      <label>Card number
+        <input name="card_number" inputmode="numeric" autocomplete="cc-number" placeholder="1234 5678 9012 3456">
+      </label>
+    </div>
+
+    <button type="submit">Pay ${{ total_amount }}</button>
+  </form>
+</div>
+
+<script>
+  // Only show the new-card fields when "Add a new card" is selected
+  const select = document.getElementById('payment_method_id');
+  const newCard = document.getElementById('new-card');
+  function toggle() { newCard.style.display = select.value === 'new' ? 'block' : 'none'; }
+  select.addEventListener('change', toggle);
+  toggle();
+</script>
+{% endblock %}

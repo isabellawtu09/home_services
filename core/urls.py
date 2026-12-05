@@ -13,4 +13,5 @@ urlpatterns = [
     path('provider/dashboard/', views.provider_dashboard, name='provider_dashboard'),
     path('provider/profile/', views.manage_profile, name='manage_profile'),
     path('provider/bookings/', views.assigned_bookings, name='assigned_bookings'),
+    path('profile/picture/', views.profile_picture, name='profile_picture'),
 ]

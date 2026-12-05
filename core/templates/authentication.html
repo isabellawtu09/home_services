@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Log in · Home Needs Services{% endblock %}
+
+{% block content %}
+{% if request.GET.signup or request.POST.action == 'register' %}
+
+  <form method="post" class="auth-form">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="register">
+    <h2>Create an account</h2>
+    <label>First name <input name="first_name" required></label>
+    <label>Last name <input name="last_name"></label>
+    <label>Email <input type="email" name="email" placeholder="you@example.com" required></label>
+    <label>Password <input type="password" name="password" placeholder="*****" required></label>
+    <label>Phone <input type="tel" name="phone_num"></label>
+    <label>Zip code <input name="zip_code"></label>
+    <label>I am a…
+      <select name="account_type">
+        <option value="client">Client (I need services)</option>
+        <option value="provider">Provider (I offer services)</option>
+      </select>
+    </label>
+    <div class="center"><button type="submit" class="btn-green">Sign up</button></div>
+    <p class="center">or Log in <a href="{% url 'authentication' %}">here</a></p>
+  </form>
+
+{% else %}
+
+  <form method="post" class="auth-form">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="login">
+    <label>Email <input type="email" name="email" placeholder="you@example.com" required autofocus></label>
+    <label>Password <input type="password" name="password" placeholder="*****" required></label>
+    <div class="center"><button type="submit" class="btn-green">Log in</button></div>
+    <p class="center">or Sign up <a href="?signup=1">here</a></p>
+  </form>
+
+{% endif %}
+{% endblock %}

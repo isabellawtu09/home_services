@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% block title %}Manage Profile{% endblock %}
+
+{% block content %}
+<h1>Profile &amp; services</h1>
+
+{% include '_profile_picture_form.html' %}
+
+<div class="two-col">
+  <form method="post" class="card">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="update_profile">
+    <h2>Your details</h2>
+    <label>First name <input name="first_name" value="{{ provider.first_name }}" required></label>
+    <label>Last name <input name="last_name" value="{{ provider.last_name }}"></label>
+    <label>Phone <input name="phone_num" value="{{ provider.phone_num }}"></label>
+    <label>Zip code <input name="zip_code" value="{{ provider.zip_code }}"></label>
+    <button type="submit">Save profile</button>
+  </form>
+
+  <form method="post" class="card">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="add_service">
+    <h2>Add a service</h2>
+    <label>Service
+      <select name="service_name" required>
+        <option>Plumber</option>
+        <option>Carpenter</option>
+        <option>Landscaping</option>
+        <option>Electrician</option>
+        <option>House Cleaning</option>
+        <option> Other</option>
+      </select>
+    </label>
+    <label>Rate ($) <input type="number" name="price" min="0.01" step="0.01" required></label>
+    <label>Charged
+      <select name="price_unit">
+        <option value="per hour">per hour</option>
+        <option value="flat">flat rate</option>
+      </select>
+    </label>
+    <label>Service area <input name="service_area" placeholder="City or zip codes you cover"></label>
+    <button type="submit">Add service</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>My services</h2>
+  {% if services %}
+    <table>
+      <thead><tr><th>Service</th><th>Rate</th><th>Area</th><th></th></tr></thead>
+      <tbody>
+        {% for service in services %}
+        <tr>
+          <td>{{ service.service_name }}</td>
+          <td>${{ service.price }} {{ service.price_unit }}</td>
+          <td>{{ service.service_area }}</td>
+          <td>
+            <form method="post" onsubmit="return confirm('Remove this service?');">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="delete_service">
+              <input type="hidden" name="service_id" value="{{ service.service_id }}">
+              <button type="submit" class="btn-danger">Remove</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted">You haven't added any services yet. Clients can't find you until you do.</p>
+  {% endif %}
+</div>
+
+<div class="two-col">
+  <form method="post" class="card">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="add_availability">
+    <h2>Add availability</h2>
+    <label>Day
+      <select name="day_of_week">
+        <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
+        <option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option>
+      </select>
+    </label>
+    <label>Start <input type="datetime-local" name="start_time" required></label>
+    <label>End <input type="datetime-local" name="end_time" required></label>
+    <button type="submit">Add slot</button>
+  </form>
+
+  <div class="card">
+    <h2>My availability</h2>
+    {% if availabilities %}
+      <table>
+        <tbody>
+          {% for slot in availabilities %}
+          <tr>
+            <td>{{ slot.day_of_week }}</td>
+            <td>{{ slot.start_time|date:"M j, g:i A" }} – {{ slot.end_time|date:"g:i A" }}</td>
+            <td>
+              <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="delete_availability">
+                <input type="hidden" name="availability_id" value="{{ slot.availability_id }}">
+                <button type="submit" class="btn-secondary">Remove</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="muted">No availability listed yet.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

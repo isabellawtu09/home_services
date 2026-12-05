@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Provider Dashboard{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h1>Welcome, {{ provider.first_name }}</h1>
+  <a class="btn" href="{% url 'assigned_bookings' %}">Manage bookings</a>
+  <a class="btn btn-secondary" href="{% url 'manage_profile' %}">Edit profile &amp; services</a>
+</div>
+
+<div class="stats">
+  <a class="stat" href="{% url 'assigned_bookings' %}" style="text-decoration:none;color:inherit">
+    <div class="value">{{ pending_count }}</div>
+    <div class="label">Pending requests</div>
+  </a>
+  <div class="stat">
+    <div class="value">${{ total_earnings }}</div>
+    <div class="label">Total earnings</div>
+  </div>
+  <div class="stat">
+    <div class="value">{% if avg_rating %}★ {{ avg_rating }}{% else %}—{% endif %}</div>
+    <div class="label">Average rating</div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Upcoming jobs</h2>
+  {% if upcoming_jobs %}
+    <table>
+      <thead><tr><th>Service</th><th>Client</th><th>When</th><th>Price</th></tr></thead>
+      <tbody>
+        {% for job in upcoming_jobs %}
+        <tr>
+          <td>{{ job.service.service_name }}</td>
+          <td>{{ job.client.first_name }} {{ job.client.last_name }}</td>
+          <td>{{ job.start_time|date:"M j, Y g:i A" }}</td>
+          <td>${{ job.agreed_price }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted">No upcoming jobs. Accepted bookings will show up here.</p>
+  {% endif %}
+</div>
+{% endblock %}

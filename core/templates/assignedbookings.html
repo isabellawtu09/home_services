@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}My Bookings{% endblock %}
+
+{% block content %}
+<h1>Bookings</h1>
+
+<div class="card">
+  <h2>Pending requests</h2>
+  {% if pending_bookings %}
+    <table>
+      <thead><tr><th>Service</th><th>Client</th><th>When</th><th>Price</th><th></th></tr></thead>
+      <tbody>
+        {% for booking in pending_bookings %}
+        <tr>
+          <td>{{ booking.service.service_name }}</td>
+          <td>{{ booking.client.first_name }} {{ booking.client.last_name }}</td>
+          <td>{{ booking.start_time|date:"M j, Y g:i A" }}</td>
+          <td>${{ booking.agreed_price }}</td>
+          <td>
+            <form method="post">
+              {% csrf_token %}
+              <input type="hidden" name="booking_id" value="{{ booking.booking_id }}">
+              <button type="submit" name="action" value="accept">Accept</button>
+              <button type="submit" name="action" value="decline" class="btn-secondary">Decline</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted">No pending requests.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Upcoming</h2>
+  {% if upcoming_bookings %}
+    <table>
+      <thead><tr><th>Service</th><th>Client</th><th>When</th><th>Price</th><th></th></tr></thead>
+      <tbody>
+        {% for booking in upcoming_bookings %}
+        <tr>
+          <td>{{ booking.service.service_name }}</td>
+          <td>{{ booking.client.first_name }} {{ booking.client.last_name }}</td>
+          <td>{{ booking.start_time|date:"M j, Y g:i A" }}</td>
+          <td>${{ booking.agreed_price }}</td>
+          <td>
+            <form method="post">
+              {% csrf_token %}
+              <input type="hidden" name="booking_id" value="{{ booking.booking_id }}">
+              <button type="submit" name="action" value="complete">Mark completed</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted">No upcoming jobs.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Completed</h2>
+  {% if completed_bookings %}
+    <table>
+      <thead><tr><th>Service</th><th>Client</th><th>When</th><th>Price</th></tr></thead>
+      <tbody>
+        {% for booking in completed_bookings %}
+        <tr>
+          <td>{{ booking.service.service_name }}</td>
+          <td>{{ booking.client.first_name }} {{ booking.client.last_name }}</td>
+          <td>{{ booking.start_time|date:"M j, Y" }}</td>
+          <td>${{ booking.agreed_price }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted">No completed jobs yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

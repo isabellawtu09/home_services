@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}My Dashboard{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h1>Welcome, {{ client.first_name }}</h1>
+  <p class="muted">Track your bookings, pay for jobs, and leave reviews.</p>
+  <a class="btn" href="{% url 'search_services' %}">Find a service</a>
+</div>
+
+{% include '_profile_picture_form.html' %}
+
+<div class="card">
+  <h2>My bookings</h2>
+  {% if bookings %}
+    <table>
+      <thead>
+        <tr><th>Service</th><th>Provider</th><th>When</th><th>Price</th><th>Status</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for booking in bookings %}
+        <tr>
+          <td>{{ booking.service.service_name }}</td>
+          <td>{{ booking.freelancer.first_name }} {{ booking.freelancer.last_name }}</td>
+          <td>{{ booking.start_time|date:"M j, Y g:i A" }}</td>
+          <td>${{ booking.agreed_price }}</td>
+          <td><span class="badge {{ booking.status }}">{{ booking.status }}</span></td>
+          <td>
+            {% if booking.status == 'Pending' or booking.status == 'Accepted' %}
+              <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="cancel">
+                <input type="hidden" name="booking_id" value="{{ booking.booking_id }}">
+                <button type="submit" class="btn-secondary">Cancel</button>
+              </form>
+            {% endif %}
+            {% if booking.status == 'Accepted' or booking.status == 'Completed' %}
+              {% if not booking.transaction %}
+                <a class="btn" href="{% url 'payment' booking.booking_id %}">Pay</a>
+              {% endif %}
+            {% endif %}
+            {% if booking.status == 'Completed' and not booking.review %}
+              <a class="btn" href="{% url 'review' booking.booking_id %}">Review</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted">You have no bookings yet. <a href="{% url 'search_services' %}">Find a service</a> to get started.</p>
+  {% endif %}
+</div>
+{% endblock %}

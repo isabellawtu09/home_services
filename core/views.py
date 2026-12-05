@@ -1,11 +1,15 @@
 from functools import wraps
-from django.shortcuts import render, redirect
+from decimal import Decimal, InvalidOperation
+from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponseForbidden
 from django.contrib.auth.hashers import make_password, check_password
 from django.contrib import messages
 from .models import User, Service, Availability, PaymentMethod, Booking, Review, Transaction
-from django.db.models import Q
+from django.db.models import Q, Avg, Sum
 from django.utils import timezone
+from django.utils.dateparse import parse_datetime
+from django.utils.http import url_has_allowed_host_and_scheme
+from django import forms
 
 def role_required(allowed_role):
     """
@@ -205,6 +209,10 @@ def payment(request, booking_id):
         messages.info(request, 'This booking has already been paid.')
         return redirect('client_dashboard')
 
+    if booking.status not in ['Accepted', 'Completed']:
+        messages.error(request, 'You can only pay for bookings the provider has accepted.')
+        return redirect('client_dashboard')
+
     base_amount = booking.agreed_price
     platform_fee = (base_amount * Decimal('0.10')).quantize(Decimal('0.01'))
     total_amount = base_amount + platform_fee
@@ -215,24 +223,31 @@ def payment(request, booking_id):
 
         if payment_method_id == 'new':
             card_type = request.POST.get('card_type', 'Card').strip()
-            card_number = request.POST.get('card_number', '').strip()
-            if len(card_number) < 4:
+            card_number = request.POST.get('card_number', '').replace(' ', '').replace('-', '')
+            if not card_number.isdigit() or not 13 <= len(card_number) <= 19:
                 messages.error(request, 'Please enter a valid card number.')
                 return redirect('payment', booking_id=booking_id)
 
+            # Only the last 4 digits are kept; the full card number is never stored
             pm = PaymentMethod.objects.create(
                 user=client,
-                method_type=card_type,
-                token=f"tok_{card_number[-4:]}",
+                type=card_type,
+                processor_token=f"tok_{card_number[-4:]}",
             )
+        elif payment_method_id and payment_method_id.isdigit():
+            pm = get_object_or_404(PaymentMethod, payment_m_id=payment_method_id, user=client)
         else:
-            pm = get_object_or_404(PaymentMethod, payment_method_id=payment_method_id, user=client)
+            messages.error(request, 'Please choose a payment method.')
+            return redirect('payment', booking_id=booking_id)
 
         Transaction.objects.create(
             booking=booking,
-            payment_method=pm,
             amount=total_amount,
+            platform_fee=platform_fee,
             status='Completed',
+            payer_payment_m=pm,
+            # Provider's payout method if they have one (none can be added yet)
+            payout_payment_m=PaymentMethod.objects.filter(user=booking.freelancer).first(),
         )
         messages.success(request, f'Payment of ${total_amount} completed!')
         return redirect('client_dashboard')
@@ -422,3 +437,50 @@ def assigned_bookings(request):
         'completed_bookings': bookings.filter(status='Completed'),
     }
     return render(request, 'assignedbookings.html', context)
+
+
+# Profile picture upload (clients and providers)
+class ProfilePictureForm(forms.Form):
+    picture = forms.ImageField()  # Pillow checks that the file is a real image
+
+MAX_PICTURE_SIZE = 5 * 1024 * 1024  # 5 MB
+
+
+def profile_picture(request):
+    user_id = request.session.get('user_id')
+    if not user_id:
+        return redirect('authentication')
+    user = get_object_or_404(User, user_id=user_id)
+
+    # Send the user back to the page they came from (only if it's on our site)
+    next_url = request.POST.get('next', '')
+    if not url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
+        next_url = 'provider_dashboard' if user.is_freelancer else 'client_dashboard'
+
+    if request.method != 'POST':
+        return redirect(next_url)
+
+    if request.POST.get('action') == 'remove':
+        if user.profile_picture:
+            user.profile_picture.delete(save=False)
+            user.profile_picture = None
+            user.save()
+        messages.success(request, 'Profile picture removed.')
+        return redirect(next_url)
+
+    form = ProfilePictureForm(request.POST, request.FILES)
+    if not form.is_valid():
+        messages.error(request, 'Please choose a valid image file (JPG, PNG, GIF or WebP).')
+        return redirect(next_url)
+
+    picture = form.cleaned_data['picture']
+    if picture.size > MAX_PICTURE_SIZE:
+        messages.error(request, 'That image is too large. Please choose one under 5 MB.')
+        return redirect(next_url)
+
+    if user.profile_picture:
+        user.profile_picture.delete(save=False)  # don't leave old files behind
+    user.profile_picture = picture
+    user.save()
+    messages.success(request, 'Profile picture updated.')
+    return redirect(next_url)

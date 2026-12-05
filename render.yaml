@@ -1,0 +1,43 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+# In Render: New > Blueprint > pick this repo. Values marked "sync: false" are
+# entered in the Render dashboard (never commit real passwords here).
+services:
+  - type: web
+    name: home-needs-services
+    runtime: python
+    region: ohio            # same AWS region as the RDS database (us-east-2)
+    plan: free
+    branch: main
+    buildCommand: ./build.sh
+    startCommand: gunicorn config.wsgi:application --bind 0.0.0.0:$PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.13
+      - key: WEB_CONCURRENCY      # gunicorn worker count
+        value: 2
+      - key: DJANGO_SECRET_KEY
+        generateValue: true       # Render creates a new random key
+      - key: DJANGO_HTTPS
+        value: 1                  # Render provides HTTPS automatically
+      - key: USE_SQLITE
+        value: 0
+      # AWS RDS MySQL database
+      - key: DB_NAME
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: 3306
+      # S3 bucket for profile pictures (Render's disk is wiped on every deploy)
+      - key: AWS_STORAGE_BUCKET_NAME
+        sync: false
+      - key: AWS_S3_REGION_NAME
+        value: us-east-2
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false

@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Leave a Review{% endblock %}
+
+{% block content %}
+<form method="post" class="card">
+  {% csrf_token %}
+  <h1>How did it go?</h1>
+  <p class="muted">
+    {{ booking.service.service_name }} with {{ booking.freelancer.first_name }} {{ booking.freelancer.last_name }}
+    on {{ booking.start_time|date:"M j, Y" }}
+  </p>
+
+  <label>Rating
+    <select name="rating" required>
+      <option value="">Choose a rating</option>
+      <option value="5">★★★★★ Excellent</option>
+      <option value="4">★★★★ Good</option>
+      <option value="3">★★★ Okay</option>
+      <option value="2">★★ Poor</option>
+      <option value="1">★ Terrible</option>
+    </select>
+  </label>
+
+  <label>Comments (optional)
+    <textarea name="comment" rows="4" placeholder="Tell others about your experience"></textarea>
+  </label>
+
+  <button type="submit">Submit review</button>
+</form>
+{% endblock %}

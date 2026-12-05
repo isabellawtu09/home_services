@@ -1,0 +1,64 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Home Needs Services{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'core/styles.css' %}">
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <a class="brand" href="{% if not current_user %}{% url 'home' %}{% elif current_user.is_freelancer %}{% url 'provider_dashboard' %}{% else %}{% url 'search_services' %}{% endif %}">
+        <span class="brand-icon">🏡</span> Home Needs Services
+      </a>
+
+      {% if current_user %}
+        <details class="user-menu">
+          <summary>
+            <span class="username">{{ current_user.first_name }}</span>
+            {% if current_user.profile_picture %}
+              <img class="avatar-photo" src="{{ current_user.profile_picture.url }}" alt="">
+            {% else %}
+              <svg class="avatar-icon" viewBox="0 0 48 48" aria-hidden="true">
+                <circle cx="24" cy="24" r="22" fill="none" stroke="currentColor" stroke-width="2.5"/>
+                <circle cx="24" cy="19" r="7.5" fill="none" stroke="currentColor" stroke-width="2.5"/>
+                <path d="M10.5 39c2.5-6.5 7.5-10 13.5-10s11 3.5 13.5 10" fill="none" stroke="currentColor" stroke-width="2.5"/>
+              </svg>
+            {% endif %}
+          </summary>
+          <nav class="menu">
+            {% if current_user.is_freelancer %}
+              <a href="{% url 'provider_dashboard' %}">Dashboard</a>
+              <a href="{% url 'assigned_bookings' %}">Bookings</a>
+              <a href="{% url 'manage_profile' %}">Profile &amp; services</a>
+            {% else %}
+              <a href="{% url 'search_services' %}">Find services</a>
+              <a href="{% url 'client_dashboard' %}">My bookings</a>
+            {% endif %}
+            <a href="{% url 'logout' %}">Log out</a>
+          </nav>
+        </details>
+      {% elif request.resolver_match.url_name != 'authentication' %}
+        <a class="btn" href="{% url 'authentication' %}">Log in</a>
+      {% endif %}
+    </header>
+
+    {% if messages %}
+      <div class="messages">
+        {% for message in messages %}
+          <p class="message {{ message.tags }}">{{ message }}</p>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <main class="content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,27 @@
+{# Reusable profile picture uploader. Include with: {% include '_profile_picture_form.html' %} #}
+<div class="card picture-card">
+  {% if current_user.profile_picture %}
+    <img class="picture-preview" src="{{ current_user.profile_picture.url }}" alt="Your profile picture">
+  {% else %}
+    <div class="picture-preview avatar">{{ current_user.first_name|first|upper }}{{ current_user.last_name|first|upper }}</div>
+  {% endif %}
+
+  <div>
+    <h2>Profile picture</h2>
+    <form method="post" action="{% url 'profile_picture' %}" enctype="multipart/form-data">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.path }}">
+      <input type="file" name="picture" accept="image/*" required>
+      <button type="submit">Upload</button>
+    </form>
+    {% if current_user.profile_picture %}
+      <form method="post" action="{% url 'profile_picture' %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.path }}">
+        <input type="hidden" name="action" value="remove">
+        <button type="submit" class="btn-secondary btn-small">Remove picture</button>
+      </form>
+    {% endif %}
+    <p class="muted">JPG, PNG, GIF or WebP, up to 5 MB.</p>
+  </div>
+</div>

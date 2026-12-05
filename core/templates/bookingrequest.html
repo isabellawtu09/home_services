@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Book {{ service.service_name }}{% endblock %}
+
+{% block content %}
+<div class="two-col">
+  <div class="card">
+    <h1>{{ service.service_name }}</h1>
+    <p>
+      <strong>${{ service.price }}</strong> {{ service.price_unit }}<br>
+      <span class="muted">by {{ service.freelancer.first_name }} {{ service.freelancer.last_name }} · {{ service.service_area }}</span>
+    </p>
+
+    <h3>Provider availability</h3>
+    {% if availabilities %}
+      <ul>
+        {% for slot in availabilities %}
+          <li>{{ slot.day_of_week }}: {{ slot.start_time|date:"M j, g:i A" }} – {{ slot.end_time|date:"g:i A" }}</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">This provider hasn't listed availability yet. You can still request a time.</p>
+    {% endif %}
+  </div>
+
+  <form method="post" class="card">
+    {% csrf_token %}
+    <h2>Request a booking</h2>
+    <label>Start
+      <input type="datetime-local" name="start_time" required>
+    </label>
+    <label>End
+      <input type="datetime-local" name="end_time" required>
+    </label>
+    <button type="submit">Send request</button>
+    <p class="muted">The provider will accept or decline your request.</p>
+  </form>
+</div>
+{% endblock %}

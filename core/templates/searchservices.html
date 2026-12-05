@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block title %}Services near me · Home Needs Services{% endblock %}
+
+{% block content %}
+<form method="get" class="filters">
+  <div class="filter">
+    <span class="filter-icon" aria-hidden="true">📍</span>
+    <label>Location
+      <span class="inline">
+        <input name="location" value="{{ location }}" placeholder="City or zip">
+        <button type="submit" class="btn-green btn-small">Update</button>
+      </span>
+    </label>
+  </div>
+
+  <div class="filter">
+    <span class="filter-icon" aria-hidden="true">👨‍🔧</span>
+    <label>Service
+      <select name="service_type" onchange="this.form.submit()">
+        <option value="">All services</option>
+        <option value="Plumber" {% if service_type == 'Plumber' %}selected{% endif %}>Plumber</option>
+        <option value="Carpenter" {% if service_type == 'Carpenter' %}selected{% endif %}>Carpenter</option>
+        <option value="Landscaping" {% if service_type == 'Landscaping' %}selected{% endif %}>Landscaping</option>
+        <option value="Electrician" {% if service_type == 'Electrician' %}selected{% endif %}>Electrician</option>
+        <option value="House Cleaning" {% if service_type == 'House Cleaning' %}selected{% endif %}>House Cleaning</option>
+        <option value="Other" {% if service_type == 'Other' %}selected{% endif %}>Other</option>
+      </select>
+    </label>
+  </div>
+</form>
+
+<h2 class="section-title">
+  Services being offered {% if location %}near {{ location }}{% else %}near me{% endif %}
+</h2>
+
+<div class="listings">
+  {% for service in services %}
+    <article class="provider-card">
+      {% if service.freelancer.profile_picture %}
+        <img class="avatar" src="{{ service.freelancer.profile_picture.url }}" alt="{{ service.freelancer.first_name }}">
+      {% else %}
+        <div class="avatar">{{ service.freelancer.first_name|first|upper }}{{ service.freelancer.last_name|first|upper }}</div>
+      {% endif %}
+
+      <div class="provider-info">
+        <h3>
+          {{ service.freelancer.first_name }} {{ service.freelancer.last_name|first }}.
+          {% if service.freelancer.identity_verified == 2 %}
+            <svg class="verified" viewBox="0 0 24 24" aria-label="Verified">
+              <path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3z" fill="#4caf50"/>
+              <path d="m8 12 3 3 5-6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          {% endif %}
+        </h3>
+        <p>{{ service.service_name }} · {{ service.service_area }}</p>
+        <p>
+          {% if service.price_unit == 'per hour' %}Hourly rate{% else %}Flat rate{% endif %}:
+          ${{ service.price }}
+        </p>
+        <div class="stars" title="{% if service.avg_rating %}{{ service.avg_rating|floatformat:1 }} out of 5{% else %}No reviews yet{% endif %}">
+          <span class="stars-inner">
+            <span class="stars-empty">★★★★★</span>
+            <span class="stars-filled" style="width: {% if service.avg_rating %}{% widthratio service.avg_rating 5 100 %}{% else %}0{% endif %}%">★★★★★</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="contact">
+        <span class="contact-label">Contact</span>
+        <div class="contact-buttons">
+          {% if service.freelancer.phone_num %}
+            <a class="icon-btn" href="sms:{{ service.freelancer.phone_num }}" title="Send a text">💬</a>
+            <a class="icon-btn phone" href="tel:{{ service.freelancer.phone_num }}" title="Call">📞</a>
+          {% endif %}
+        </div>
+        <a class="btn-green btn-small" href="{% url 'booking_request' service.service_id %}">Book</a>
+      </div>
+    </article>
+  {% empty %}
+    <p class="empty">No providers match yet. Try another location or service.</p>
+  {% endfor %}
+</div>
+{% endblock %}

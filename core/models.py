@@ -16,6 +16,7 @@ class User(models.Model):
     background_status = models.IntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
     is_freelancer = models.BooleanField(default=False)
+    profile_picture = models.ImageField(upload_to='profile_pictures/', blank=True, null=True)
 
     def __str__(self):
         return f"{self.first_name} {self.last_name}"
@@ -67,5 +68,6 @@ class Transaction(models.Model):
     platform_fee = models.DecimalField(max_digits=10, decimal_places=2)
     status = models.CharField(max_length=50, default='Pending')
     payer_payment_m = models.ForeignKey(PaymentMethod, on_delete=models.PROTECT, related_name='outgoing_transactions')
-    payout_payment_m = models.ForeignKey(PaymentMethod, on_delete=models.PROTECT, related_name='incoming_transactions')
+    # Optional for now: providers can't add payout methods yet
+    payout_payment_m = models.ForeignKey(PaymentMethod, on_delete=models.PROTECT, related_name='incoming_transactions', null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
