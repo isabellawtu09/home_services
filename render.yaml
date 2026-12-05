@@ -8,7 +8,7 @@ services:
     region: ohio            # same AWS region as the RDS database (us-east-2)
     plan: free
     branch: main
-    buildCommand: ./build.sh
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate --noinput
     startCommand: gunicorn config.wsgi:application --bind 0.0.0.0:$PORT
     envVars:
       - key: PYTHON_VERSION
