@@ -1,11 +1,12 @@
 # HomeNeedsServices
 
-Our website connects homeowners with freelancers.
+Link to deployed website : https://home-needs-services.onrender.com/ 
 
+Our website connects homeowners with freelancers.
 
 | Team members | Github |
 | ---- | ---- |
-| Joanna Gutierrez| |
+| Joanna Gutierrez| @isabellawtu09 |
 | Robert Creps |    |
 | Jose Alvarez |    |
 
